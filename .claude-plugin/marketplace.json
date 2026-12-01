@@ -9,7 +9,7 @@
       "name": "hebrew-carousel",
       "source": "./plugins/hebrew-carousel",
       "description": "נותנים לקלוד נושא, ומקבלים פוסט קרוסלה מוכן לאינסטגרם, לפייסבוק וללינקדאין, בעברית, בצבע ובשם של העסק שלכם.",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "name": "evidence-contract",
