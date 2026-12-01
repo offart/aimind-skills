@@ -1,0 +1,10 @@
+{
+  "name": "threejs",
+  "version": "1.0.0",
+  "description": "Three.js 3D on websites (r186). Scenes, geometry, materials, lighting, textures, loading models, animation, interaction, shaders, post-processing, performance, React Three Fiber.",
+  "author": {
+    "name": "CloudAI-X",
+    "url": "https://github.com/CloudAI-X/threejs-skills"
+  },
+  "license": "MIT"
+}

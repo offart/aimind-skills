@@ -22,6 +22,12 @@
       "source": "./plugins/handoff",
       "description": "נקודת פתיחה טובה לצ'ט הבא. סיכום של איפה עומדים, מה הוחלט ומה הצעד הבא. להפעיל כשמבקשים \"סיכום לצ'ט חדש\" או \"בריף\", כשהצ'ט נעשה ארוך, או כשעוברים לשלב חדש.",
       "version": "1.0.0"
+    },
+    {
+      "name": "threejs",
+      "source": "./plugins/threejs",
+      "description": "Three.js 3D on websites (r186). Scenes, geometry, materials, lighting, textures, loading models, animation, interaction, shaders, post-processing, performance, React Three Fiber.",
+      "version": "1.0.0"
     }
   ]
 }
