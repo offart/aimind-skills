@@ -1,0 +1,27 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "aimind-skills",
+  "owner": {
+    "name": "AI Mind"
+  },
+  "plugins": [
+    {
+      "name": "hebrew-carousel",
+      "source": "./plugins/hebrew-carousel",
+      "description": "Turns a topic into a ready Hebrew carousel post for Instagram, Facebook and LinkedIn, written for the user's own business and customers and drawn in the user's colour and handle, as PNG slides (1080x1350) plus a PDF, with the caption. Use when the user asks for a post, a carousel or slides on a topic in Hebrew, e.g. \"תכין פוסט על\", \"קרוסלה על\", \"תעשה לי פוסט\", \"פוסט לאינסטגרם על\".",
+      "version": "1.0.0"
+    },
+    {
+      "name": "evidence-contract",
+      "source": "./plugins/evidence-contract",
+      "description": "כל ממצא במחקר עם מקור, ציטוט ותאריך, ורשימה של מה שלא הצלחנו לברר. להפעיל בכל מחקר, השוואת מחירים או בדיקת עובדות שישמשו אחר כך, וכשמבקשים \"תביא מקור\".",
+      "version": "1.0.0"
+    },
+    {
+      "name": "handoff",
+      "source": "./plugins/handoff",
+      "description": "נקודת פתיחה טובה לצ'ט הבא. סיכום של איפה עומדים, מה הוחלט ומה הצעד הבא. להפעיל כשמבקשים \"סיכום לצ'ט חדש\" או \"בריף\", כשהצ'ט נעשה ארוך, או כשעוברים לשלב חדש.",
+      "version": "1.0.0"
+    }
+  ]
+}
