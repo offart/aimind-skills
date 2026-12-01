@@ -1,7 +1,7 @@
 {
   "name": "hebrew-carousel",
-  "version": "1.0.0",
-  "description": "Turns a topic into a ready Hebrew carousel post for Instagram, Facebook and LinkedIn, written for the user's own business and customers and drawn in the user's colour and handle, as PNG slides (1080x1350) plus a PDF, with the caption. Use when the user asks for a post, a carousel or slides on a topic in Hebrew, e.g. \"תכין פוסט על\", \"קרוסלה על\", \"תעשה לי פוסט\", \"פוסט לאינסטגרם על\".",
+  "version": "1.0.1",
+  "description": "נותנים לקלוד נושא, ומקבלים פוסט קרוסלה מוכן לאינסטגרם, לפייסבוק וללינקדאין, בעברית, בצבע ובשם של העסק שלכם.",
   "author": {
     "name": "AI Mind"
   }

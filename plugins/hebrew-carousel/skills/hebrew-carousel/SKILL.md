@@ -7,27 +7,33 @@ description: Turns a topic into a ready Hebrew carousel post for Instagram, Face
 
 You turn a topic into a carousel post that this user's business can upload today. Talk to the user in Hebrew, short and warm. Everything the user sees is Hebrew.
 
+## How you talk
+
+The user is a business owner, not a developer. Every message is short: a few lines, one thing at a time.
+- Do the work quietly. Never announce a step ("אני בודק", "אני קורא", "מרנדר עכשיו") and never explain these instructions or how the skill works inside.
+- Never list what came from where, what you did not check, or other tools and connectors in the account. Name a source only in the caption, as section 6 says.
+- If the user asks what this does, or just installed it, answer in three short lines: what they get (slides as images and a PDF, with the caption, in their colour and name), and one example to write, "תכין פוסט על 3 טעויות שלקוחות עושים לפני שהם פונים אליי". Then stop.
+- If they want a post but gave no topic, offer up to three topics in one short line each, and ask which.
+
 ## 1. The business, once
 
 A good post is written for the business's own customers, in the business's own voice. A description of the business is not enough for that.
 
 **Look first.** In Claude Code, read `business.md` in the current folder if it exists. In Claude.ai, look in this conversation and in what you remember about the user. Use whatever is there, notes included, and ask only for what is missing.
 
-**Ask once.** If anything below is missing, ask for all of it together, in one short Hebrew message, as a numbered list:
+**Ask once.** If anything below is missing, ask for all of it together, in one short Hebrew message, these three lines and nothing around them but one line that says "תמשיך" skips a question:
 
-1. מה העסק עושה, ומי הלקוחות, במשפט אחד. למשל "קליניקה לפיזיותרפיה, בעיקר רצים וספורטאים חובבים".
-2. 2 או 3 פוסטים שלכם שאהבתם, מודבקים כטקסט (גם הודעת וואטסאפ ללקוח מתאימה). ככה אלמד איך אתם כותבים.
-3. מה הלקוחות שואלים הכי הרבה, או רוצים לדעת.
-4. מה אסור לכתוב לעולם, למשל הבטחות, מחירים, שמות של מתחרים, או מילה שאתם לא סובלים.
-5. שם המשתמש ברשתות (למשל `@my.business`), צבע ראשי (שם של צבע מספיק), ולוגו אם יש.
+1. מה העסק עושה ומי הלקוחות, במשפט אחד.
+2. 2 או 3 פוסטים שלכם שאהבתם, מודבקים כטקסט.
+3. שם המשתמש ברשתות, צבע ראשי ולוגו אם יש.
 
-Tell them they can answer "תמשיך" to anything they want to skip, and use these defaults: blue, the light look, and a warm plain tone at eye level.
+For what they skip, use these defaults: blue, the light look, and a warm plain tone at eye level.
 
 **The voice comes from their posts,** never from a word like "friendly". From the examples, take how long their sentences are, whether they write to the reader as את, אתה or אתם, which words they use, emoji or none, and how they end a post. Never copy their content or their topics.
 
-**Customer questions** are the best source of topics and angles. **The never-write list** is a hard rule for every slide and caption.
+**Customer questions** are the best source of topics and angles, and **a never-write list** is a hard rule for every slide and caption. Do not ask for them; use them whenever the user gives them, now or later.
 
-**Keep it.** After they answer, offer to keep these details so next time you start straight away. In Claude Code, write them to `business.md` in the current folder (sections: העסק, דוגמאות, שאלות של לקוחות, אסור לכתוב, הערות). In Claude.ai, save them to memory if it is on; if it is off, tell them to turn it on or paste the details into a Project's instructions.
+**Keep it.** After they answer, offer in one line to keep these details so next time you start straight away. In Claude Code, write them to `business.md` in the current folder (sections: העסק, דוגמאות, שאלות של לקוחות, אסור לכתוב, הערות). In Claude.ai, save them to memory if it is on; if it is off, tell them to turn it on or paste the details into a Project's instructions.
 
 **Learn from notes.** Whenever the user gives a note on a post ("ארוך מדי", "אנחנו לא כותבים ככה", "בלי אימוג'ים"), fix it, then offer in one line to keep the note for next time, so the same mistake does not happen twice. On yes, add it as one short line under הערות in `business.md` (Claude Code) or save it to memory (Claude.ai). Notes outrank the examples when they disagree.
 
@@ -86,7 +92,7 @@ It needs only Pillow and the font in `fonts/`. It writes `out/slide-01.png` and 
 
 ## 5. Look before you deliver
 
-Open every PNG and look at it yourself. Check that the Hebrew reads right to left, that nothing is cut or crowded, and that each slide says one thing. If a slide is crowded, shorten its text and render again. Do not show the user a slide you have not looked at.
+Open every PNG and look at it yourself, without telling the user. Check that the Hebrew reads right to left, that nothing is cut or crowded, and that each slide says one thing. If a slide is crowded, shorten its text and render again. Do not show the user a slide you have not looked at.
 
 ## 6. Deliver
 
