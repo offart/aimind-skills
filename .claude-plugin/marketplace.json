@@ -28,6 +28,12 @@
       "source": "./plugins/threejs",
       "description": "Three.js 3D on websites (r186). Scenes, geometry, materials, lighting, textures, loading models, animation, interaction, shaders, post-processing, performance, React Three Fiber.",
       "version": "1.0.0"
+    },
+    {
+      "name": "video-voice",
+      "source": "./plugins/video-voice",
+      "description": "מקליטים את עצמכם בטלפון, ומקבלים קול נקי לסרטון, נשימות שקטות, ותמלול עם זמן לכל מילה וקובץ כתוביות. על המחשב שלכם, בחינם.",
+      "version": "1.0.0"
     }
   ]
 }
