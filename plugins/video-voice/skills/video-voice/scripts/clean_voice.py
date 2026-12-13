@@ -1,6 +1,10 @@
 """Clean a voice recorded on a phone, for a short video.
 
-    python clean_voice.py <input> <output.wav> [--voice male|female] [--start SECONDS]
+    python clean_voice.py <input> <output.wav> [--voice male|female] [--start SECONDS] [--top-boost DB]
+
+--top-boost caps the boost above 3 kHz (default 6 dB). Lower it, to 3 or 2, when the
+result sounds fizzy or noisy on "s" sounds: on a phone recording the top of the
+voice carries the phone's own compression noise, and a boost brings it up too.
 
 What it does, in order:
 1. Takes any audio or video file, keeps one channel, cuts rumble under 70 Hz and
@@ -9,6 +13,10 @@ What it does, in order:
    (reference.json, built from the VCTK corpus, CC BY 4.0). The EQ is 70% of the
    difference, octave-smoothed so the speaker still sounds like themself, capped
    at +-6 dB, no boost under 120 Hz (room hum) and no boost above 12 kHz (hiss).
+   A phone often saves the voice at a low rate, with nothing above 8 kHz. The
+   script finds where the recording really ends and boosts nothing in the last
+   third of an octave below that edge or above it: a boost there would only make
+   the hiss louder, there is no voice in it to bring back.
    The reference, male or female, is the one closer to the voice unless --voice
    is given.
 3. Softens harsh "s" sounds, then sets an even loudness of -14 LUFS, measured,
@@ -68,8 +76,23 @@ def smooth(L, w=1):
     return np.array([np.nanmean(L[max(0, i - w): i + w + 1]) for i in range(len(L))])
 
 
-def distance(L, R, centers):
-    band = (centers >= 100) & (centers <= 10000)
+def bandwidth(y, sr_in):
+    """Where the recording really ends: the highest third-octave of the speech that is still within
+    45 dB of its 1-4 kHz level, and never above half the file's own sample rate."""
+    f, p = welch(active(y), fs=SR, nperseg=8192, noverlap=6144, window="hann")
+    ref = 10 * np.log10(np.mean(p[(f >= 1000) & (f <= 4000)]) + 1e-20)
+    edge = 1000.0
+    for c in 1000 * 2 ** (np.arange(1, 25) / 3):
+        if c >= min(sr_in / 2, SR / 2):
+            break
+        m = (f >= c * 2 ** (-1 / 6)) & (f < c * 2 ** (1 / 6))
+        if 10 * np.log10(np.mean(p[m]) + 1e-20) > ref - 45:
+            edge = c * 2 ** (1 / 6)
+    return float(min(edge, sr_in / 2))
+
+
+def distance(L, R, centers, top=10000):
+    band = (centers >= 100) & (centers <= min(10000, top))
     return float(np.nanmean(np.abs(L - R)[band]))
 
 
@@ -79,6 +102,7 @@ def main():
     ap.add_argument("output")
     ap.add_argument("--voice", choices=["male", "female"])
     ap.add_argument("--start", type=float, default=0.0, help="seconds to cut from the start")
+    ap.add_argument("--top-boost", type=float, default=6.0, help="largest boost above 3 kHz, in dB")
     a = ap.parse_args()
 
     ref = json.loads((HERE / "reference.json").read_text(encoding="utf-8"))
@@ -86,15 +110,20 @@ def main():
     tmp = tempfile.mkdtemp()
     pre = os.path.join(tmp, "pre.wav")
 
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate",
+                            "-of", "csv=p=0", a.input], capture_output=True, text=True).stdout.strip()
+    sr_in = float(probe) if probe.replace(".", "").isdigit() else SR
     base = f"atrim=start={a.start},asetpts=PTS-STARTPTS,highpass=f=70:poles=2,afftdn=nr=10:nf=-40:tn=1"
     ffmpeg("-y", "-v", "error", "-i", a.input, "-vn", "-ac", "1", "-ar", str(SR), "-af", base, "-c:a", "pcm_s16le", pre)
     y, _ = read_mono(pre)
     if len(y) < SR * 3:
         sys.exit("The recording is shorter than 3 seconds; there is not enough voice to measure.")
 
+    edge = bandwidth(y, sr_in)
+    top = edge * 2 ** (-1 / 3)  # no boost in the last third of an octave below the edge, nor above it
     H = ltas(y, centers)
     refs = {k: np.array(ref[k]) for k in ("male", "female")}
-    voice = a.voice or min(refs, key=lambda k: distance(H, refs[k], centers))
+    voice = a.voice or min(refs, key=lambda k: distance(H, refs[k], centers, top))
     R = refs[voice]
 
     gain = np.clip(0.7 * smooth(R - H, 1), -6, 6)
@@ -102,10 +131,13 @@ def main():
     gain[(centers < 120) & (gain > 0)] = 0.0
     hi = centers > 12000
     gain[hi] = np.minimum(np.clip(0.7 * (R - H), -6, 0)[hi], 0.0)
+    gain[(centers > top) & (gain > 0)] = 0.0
+    gain[centers >= 3000] = np.minimum(gain[centers >= 3000], a.top_boost)
     gain = np.nan_to_num(gain)
     eq = ";".join(f"entry({c:.0f},{g:.2f})" for c, g in zip(centers, gain)) + ";entry(20000,0)"
 
-    chain = f"firequalizer=gain_entry='{eq}',deesser=i=0.35,afade=t=in:d=0.06"
+    cut = f",lowpass=f={edge:.0f}:poles=2" if edge < SR / 2 - 500 else ""  # nothing but noise lives above the edge
+    chain = f"firequalizer=gain_entry='{eq}'{cut},deesser=i=0.35,afade=t=in:d=0.06"
     # Loudness: measure, raise to -14 LUFS, and catch the few peaks with a fast limiter
     # (a plain linear gain would stop short of -14 when the EQ made peaks louder).
     lufs = lambda log: float(log[log.rindex("I:"):].split()[1])
@@ -122,11 +154,13 @@ def main():
     true_peak = float(log[log.rindex("Peak:"):].split()[1])
 
     out, _ = read_mono(a.output)
-    before, after = distance(H, R, centers), distance(ltas(out, centers), R, centers)
+    before, after = distance(H, R, centers, top), distance(ltas(out, centers), R, centers, top)
     shown = {f"{c:.0f} Hz": round(float(g), 1) for c, g in zip(centers, gain) if abs(g) >= 1.0}
     print(json.dumps({
         "output": a.output,
         "reference": voice,
+        "recording_ends_at_hz": round(edge),
+        "top_boost_db": a.top_boost,
         "distance_to_studio_db": {"before": round(before, 2), "after": round(after, 2)},
         "eq_db": shown,
         "loudness_lufs": round(lufs(log), 1),

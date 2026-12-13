@@ -41,9 +41,11 @@ If the take starts with something to drop (a count, "רגע", silence), ask wher
 ## 3. Clean the voice
 
 ```
-python scripts/clean_voice.py <recording> <name>-clean.wav [--start SECONDS] [--voice male|female]
+python scripts/clean_voice.py <recording> <name>-clean.wav [--start SECONDS] [--voice male|female] [--top-boost DB]
 ```
-It removes rumble and steady background noise, tunes the voice toward measured studio voices (the closer of male or female, unless `--voice` is given), softens harsh "s" sounds and sets an even loudness. It prints JSON: the distance to the studio shape before and after, the loudness and the peak. If it prints a WARNING, tell the user in one line that this recording did not improve and should be listened to before using it.
+It removes rumble and steady background noise, tunes the voice toward measured studio voices (the closer of male or female, unless `--voice` is given), softens harsh "s" sounds and sets an even loudness. Phones often save the voice at a low rate with nothing above about 8 kHz; the script finds where the recording really ends (`recording_ends_at_hz` in its JSON) and boosts nothing near or above that edge. It prints JSON: the distance to the studio shape before and after, the loudness and the peak. If it prints a WARNING, tell the user in one line that this recording did not improve and should be listened to before using it.
+
+If the user says the result sounds noisy or fizzy, first ask where in one short question: in the pauses, or on the voice itself ("s" sounds, a hiss over the words). In the pauses it is usually breaths and mouth sounds, so lower the breaths (step 4), or lower them more (`--db 18`). On the voice itself, run again with `--top-boost 2`: on a phone recording the top of the voice carries the phone's own compression noise, and the boost brings it up too.
 
 ## 4. Lower the breaths
 
